@@ -1,12 +1,12 @@
+import { db } from '@/db/drizzle'
 import { checkout, polar, portal } from '@polar-sh/better-auth'
 import { betterAuth } from 'better-auth'
-import { prismaAdapter } from 'better-auth/adapters/prisma'
-import prisma from './db'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { polarClient } from './polar'
 
 export const auth = betterAuth({
-  database: prismaAdapter(prisma, {
-    provider: 'postgresql',
+  database: drizzleAdapter(db, {
+    provider: 'pg',
   }),
   emailAndPassword: {
     enabled: true,
@@ -26,7 +26,7 @@ export const auth = betterAuth({
         checkout({
           products: [
             {
-              productId: 'cee80220-e808-4823-98d2-207cdab68c08',
+              productId: 'a2c5b166-243d-474b-bcaa-2c4ddf45406f',
               slug: 'pro',
             },
           ],
