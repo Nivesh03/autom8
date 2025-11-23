@@ -1,6 +1,4 @@
 import { getExecutorType } from '@/features/executions/lib/executor-registry'
-import prisma from '@/lib/db'
-import { ExecutionStatus } from '@/lib/generated/prisma/enums'
 import { NonRetriableError } from 'inngest'
 import { anthropicChannel } from './channels/anthropic'
 import { geminiChannel } from './channels/gemini'
@@ -11,22 +9,21 @@ import { openaiChannel } from './channels/openai'
 import { stripeTriggerChannel } from './channels/stripe-trigger'
 import { inngest } from './client'
 import { topologicalSort } from './utils'
+import { ExecutionStatus } from '@/types'
+import { db } from '@/db/drizzle'
+import { execution, workflow } from '@/db/schema'
+import { eq } from 'drizzle-orm'
 
 export const executeWorkflow = inngest.createFunction(
   {
     id: 'execute-workflow',
     retries: process.env.NODE_ENV === 'production' ? 3 : 0,
     onFailure: async ({ event }) => {
-      return prisma.execution.update({
-        where: {
-          inngestEventId: event.data.event.id,
-        },
-        data: {
-          status: ExecutionStatus.FAILED,
-          error: event.data.error.message,
-          errorStack: event.data.error.stack,
-        },
-      })
+      return db.update(execution).set({
+        status: ExecutionStatus.FAILED,
+        error: event.data.error.message,
+        errorStack: event.data.error.stack,
+      }).where(eq(execution.inngestEventId, event.data.event.id!))
     },
   },
   {
@@ -48,31 +45,35 @@ export const executeWorkflow = inngest.createFunction(
       throw new NonRetriableError('Event Id and Workflow Id are required')
     }
     await step.run('create-execution', async () => {
-      return prisma.execution.create({
-        data: {
-          workflowId,
-          inngestEventId,
-        },
+      return db.insert(execution).values({
+        workflowId,
+        inngestEventId,
       })
     })
     const sortedNodes = await step.run('prepare-workflow', async () => {
-      const workflow = await prisma.workflow.findUniqueOrThrow({
-        where: { id: workflowId },
-        include: {
+      const workflowData = await db.query.workflow.findFirst({
+        where: (eq(workflow.id, workflowId)),
+        with: {
           nodes: true,
           connections: true,
         },
       })
-      return topologicalSort(workflow.nodes, workflow.connections)
+      if (!workflowData) {
+        throw new NonRetriableError('Workflow not found')
+      }
+      return topologicalSort(workflowData.nodes, workflowData.connections)
     })
     const userId = await step.run('find-user-id', async () => {
-      const workflow = await prisma.workflow.findUniqueOrThrow({
-        where: { id: workflowId },
-        select: {
+      const workflowData = await db.query.workflow.findFirst({
+        where: (eq(workflow.id, workflowId)),
+        columns: {
           userId: true,
         },
       })
-      return workflow.userId
+      if (!workflowData) {
+        throw new NonRetriableError('Workflow not found')
+      }
+      return workflowData.userId
     })
     let context = event.data.initialData || {}
     for (const node of sortedNodes) {
@@ -88,14 +89,11 @@ export const executeWorkflow = inngest.createFunction(
       })
     }
     await step.run('update-execution', async () => {
-      return prisma.execution.update({
-        where: { inngestEventId, workflowId },
-        data: {
-          status: ExecutionStatus.SUCCESS,
-          completedAt: new Date(),
-          output: context,
-        },
-      })
+      return db.update(execution).set({
+        status: ExecutionStatus.SUCCESS,
+        completedAt: new Date(),
+        output: context,
+      }).where(eq(execution.inngestEventId, inngestEventId))
     })
     return {
       workflowId,

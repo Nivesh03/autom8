@@ -1,12 +1,14 @@
 import type { NodeExecutor } from '@/features/executions/types'
 import { openaiChannel } from '@/inngest/channels/openai'
-import prisma from '@/lib/db'
 import { decrypt } from '@/lib/encryption'
 import { createOpenAI } from '@ai-sdk/openai'
 import { generateText } from 'ai'
 import handlebars from 'handlebars'
 import { NonRetriableError } from 'inngest'
 import type { AVAILABLE_MODELS } from './openai-dialog'
+import { and, eq } from 'drizzle-orm'
+import { credential } from '@/db/schema'
+import { db } from '@/db/drizzle'
 handlebars.registerHelper('json', (context) => {
   const json = JSON.stringify(context, null, 2)
   return new handlebars.SafeString(json)
@@ -49,18 +51,15 @@ export const openAiExecutor: NodeExecutor<OpenAiData> = async ({
     ? handlebars.compile(data.systemPrompt)(context)
     : 'You are a helpful assistant.'
   const userPrompt = handlebars.compile(data.userPrompt)(context)
-  const credential = await step.run('get-credential', () => {
-    return prisma.credential.findUnique({
-      where: {
-        id: data.credentialId,
-        userId,
-      },
+  const credentialData = await step.run('get-credential', () => {
+    return db.query.credential.findFirst({
+      where: and(eq(credential.id, data.credentialId!), eq(credential.userId, userId))
     })
   })
-  if (!credential)
+  if (!credentialData)
     throw new NonRetriableError('OpenAI Node: Credential not found')
   const openai = createOpenAI({
-    apiKey: decrypt(credential.value),
+    apiKey: decrypt(credentialData.value),
   })
 
   try {

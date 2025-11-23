@@ -12,7 +12,6 @@ import {
 } from '@/components/entity-components'
 import { useEntitySearch } from '@/hooks/use-entity-search'
 import { useUpgradeModal } from '@/hooks/use-upgrade-modal'
-import type { Workflow } from '@/lib/generated/prisma/client'
 import { formatDistanceToNow } from 'date-fns'
 import { WorkflowIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -22,6 +21,7 @@ import {
   useSuspenseWorkflows,
 } from '../hooks/use-workflows'
 import { useWorkflowsParams } from '../hooks/use-workflows-params'
+import type { Workflow } from '@/db/schema'
 export const WorkflowsList = () => {
   const workflows = useSuspenseWorkflows()
   if (workflows.data.items.length === 0) {

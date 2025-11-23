@@ -1,5 +1,5 @@
 import { inngest } from '@/inngest/client'
-import type { Connection, Node } from '@/lib/generated/prisma/client'
+import type { Connection, Node } from '@/db/schema'
 import { createId } from '@paralleldrive/cuid2'
 import toposort from 'toposort'
 export const topologicalSort = (

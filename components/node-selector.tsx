@@ -1,6 +1,5 @@
 'use client'
 
-import { NodeType } from '@/lib/generated/prisma/enums'
 import { createId } from '@paralleldrive/cuid2'
 import { useReactFlow } from '@xyflow/react'
 import { GlobeIcon, MousePointerIcon } from 'lucide-react'
@@ -16,6 +15,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from './ui/sheet'
+import { NodeType } from '@/types'
+
 export type NodeTypeOptions = {
   type: NodeType
   label: string

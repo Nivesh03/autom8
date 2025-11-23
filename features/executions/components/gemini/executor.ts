@@ -1,12 +1,15 @@
 import type { NodeExecutor } from '@/features/executions/types'
 import { geminiChannel } from '@/inngest/channels/gemini'
-import prisma from '@/lib/db'
 import { decrypt } from '@/lib/encryption'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { generateText } from 'ai'
 import handlebars from 'handlebars'
 import { NonRetriableError } from 'inngest'
 import type { AVAILABLE_MODELS } from './gemini-dialog'
+import { and, eq } from 'drizzle-orm'
+import { credential } from '@/db/schema'
+import { db } from '@/db/drizzle'
+
 handlebars.registerHelper('json', (context) => {
   const json = JSON.stringify(context, null, 2)
   return new handlebars.SafeString(json)
@@ -49,19 +52,16 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async ({
     ? handlebars.compile(data.systemPrompt)(context)
     : 'You are a helpful assistant.'
   const userPrompt = handlebars.compile(data.userPrompt)(context)
-  const credential = await step.run('get-credential', () => {
-    return prisma.credential.findUnique({
-      where: {
-        id: data.credentialId,
-        userId,
-      },
+  const credentialData = await step.run('get-credential', () => {
+    return db.query.credential.findFirst({
+      where: and(eq(credential.id, data.credentialId!), eq(credential.userId, userId))
     })
   })
-  if (!credential)
+  if (!credentialData)
     throw new NonRetriableError('Gemini Node: Credential not found')
 
   const google = createGoogleGenerativeAI({
-    apiKey: decrypt(credential.value),
+    apiKey: decrypt(credentialData.value),
   })
 
   try {

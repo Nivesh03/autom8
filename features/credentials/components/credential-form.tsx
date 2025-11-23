@@ -26,7 +26,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useUpgradeModal } from '@/hooks/use-upgrade-modal'
-import { CredentialType } from '@/lib/generated/prisma/enums'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import { Controller, useForm } from 'react-hook-form'
@@ -37,6 +36,7 @@ import {
   useSuspenseCredential,
   useUpdateCredential,
 } from '../hooks/use-credentials'
+import { CredentialType } from '@/types'
 
 interface CredentialFormProps {
   initialData?: {

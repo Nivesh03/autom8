@@ -9,8 +9,8 @@ import {
   ErrorView,
   LoadingView,
 } from '@/components/entity-components'
-import type { Execution } from '@/lib/generated/prisma/client'
-import { ExecutionStatus } from '@/lib/generated/prisma/enums'
+import type { Execution } from '@/db/schema'
+import { ExecutionStatus } from '@/types'
 import { formatDistanceToNow } from 'date-fns'
 import {
   CheckCircle2Icon,

@@ -12,7 +12,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
-import { ExecutionStatus } from '@/lib/generated/prisma/enums'
 import { formatDistanceToNow } from 'date-fns'
 import {
   CheckCircle2Icon,
@@ -23,6 +22,7 @@ import {
 import Link from 'next/link'
 import { useState } from 'react'
 import { useSuspenseExecution } from '../hooks/use-executions'
+import { ExecutionStatus } from '@/types'
 
 const getStatusIcon = (status: ExecutionStatus) => {
   switch (status) {

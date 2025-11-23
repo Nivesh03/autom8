@@ -19,8 +19,8 @@ import {
   useSuspenseCredentials,
 } from '../hooks/use-credentials'
 import { useCredentialsParams } from '../hooks/use-credentials-params'
-import { CredentialType } from '@/lib/generated/prisma/enums'
-import type { Credential } from '@/lib/generated/prisma/client'
+import { CredentialType } from '@/types'
+import type { Credential } from '@/db/schema'
 
 const credentialLogos: Record<CredentialType, string> = {
   [CredentialType.ANTHROPIC]: '/logos/anthropic.svg',

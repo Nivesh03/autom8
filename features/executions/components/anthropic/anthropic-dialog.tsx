@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useCredentialByType } from '@/features/credentials/hooks/use-credentials'
-import { CredentialType } from '@/lib/generated/prisma/enums'
+import { CredentialType } from '@/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Image from 'next/image'
 import { useEffect } from 'react'

@@ -1,4 +1,3 @@
-import type { CredentialType } from '@/lib/generated/prisma/enums'
 import { useTRPC } from '@/trpc/client'
 import {
   useMutation,
@@ -8,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useCredentialsParams } from './use-credentials-params'
+import type { CredentialType } from '@/types'
 
 export const useSuspenseCredentials = () => {
   const trpc = useTRPC()

@@ -6,7 +6,7 @@ import { OpenAiNode } from '@/features/executions/components/openai/node'
 import { GoogleFormTriggerNode } from '@/features/triggers/components/google-form-trigger/node'
 import { ManualTriggerNode } from '@/features/triggers/components/manual-trigger/node'
 import { StripeTriggerNode } from '@/features/triggers/components/stripe-trigger/node'
-import { NodeType } from '@/lib/generated/prisma/enums'
+import { NodeType } from '@/types'
 import type { NodeTypes } from '@xyflow/react'
 
 export const nodeComponents = {

@@ -1,12 +1,14 @@
 import type { NodeExecutor } from '@/features/executions/types'
 import { anthropicChannel } from '@/inngest/channels/anthropic'
-import prisma from '@/lib/db'
 import { decrypt } from '@/lib/encryption'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
 import handlebars from 'handlebars'
 import { NonRetriableError } from 'inngest'
 import type { AVAILABLE_MODELS } from './anthropic-dialog'
+import { db } from '@/db/drizzle'
+import { and, eq } from 'drizzle-orm'
+import { credential } from '@/db/schema'
 handlebars.registerHelper('json', (context) => {
   const json = JSON.stringify(context, null, 2)
   return new handlebars.SafeString(json)
@@ -49,19 +51,16 @@ export const anthropicExecutor: NodeExecutor<AnthropicData> = async ({
     ? handlebars.compile(data.systemPrompt)(context)
     : 'You are a helpful assistant.'
   const userPrompt = handlebars.compile(data.userPrompt)(context)
-  const credential = await step.run('get-credential', () => {
-    return prisma.credential.findUnique({
-      where: {
-        id: data.credentialId,
-        userId,
-      },
+  const credentialData = await step.run('get-credential', () => {
+    return db.query.credential.findFirst({
+      where: and(eq(credential.id, data.credentialId!), eq(credential.userId, userId))
     })
   })
-  if (!credential)
+  if (!credentialData)
     throw new NonRetriableError('Anthropic Node: Credential not found')
 
   const anthropic = createAnthropic({
-    apiKey: decrypt(credential.value),
+    apiKey: decrypt(credentialData.value),
   })
 
   try {

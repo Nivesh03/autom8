@@ -1,23 +1,27 @@
 import { PAGINATION } from '@/config/constants'
-import prisma from '@/lib/db'
+import { db } from '@/db/drizzle'
+import { execution, workflow } from '@/db/schema'
 import { createTRPCRouter, protectedProcedure } from '@/trpc/init'
+import { and, count, desc, eq } from 'drizzle-orm'
 import z from 'zod'
 
 export const executionsRouter = createTRPCRouter({
   getOne: protectedProcedure
     .input(z.object({ id: z.string() }))
-    .query(({ ctx, input }) => {
-      return prisma.execution.findUniqueOrThrow({
-        where: {
-          id: input.id,
-          workflow: { userId: ctx.auth.user.id },
-        },
-        include: {
+    .query(async ({ ctx, input }) => {
+      const executionData = await db.query.execution.findFirst({
+        where: and(
+          eq(execution.id, input.id),
+          eq(execution.workflowId, ctx.auth.user.id),
+        ),
+        with: {
           workflow: {
-            select: { id: true, name: true },
+            columns: { id: true, name: true },
           },
         },
       })
+      if (!executionData) throw new Error('Execution not found')
+      return executionData
     }),
   getMany: protectedProcedure
     .input(
@@ -32,29 +36,24 @@ export const executionsRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input: { page, pageSize } }) => {
-      const [items, totalCount] = await Promise.all([
-        prisma.execution.findMany({
-          skip: (page - 1) * pageSize,
-          take: pageSize,
-          where: {
-            workflow: { userId: ctx.auth.user.id },
-          },
-          orderBy: {
-            startedAt: 'desc',
-          },
-          include: {
+      const [items, [totalCount]] = await Promise.all([
+        db.query.execution.findMany({
+          offset: (page - 1) * pageSize,
+          limit: pageSize,
+          orderBy: desc(execution.startedAt),
+          with: {
             workflow: {
-              select: { id: true, name: true },
+              columns: { id: true, name: true },
             },
           },
         }),
-        prisma.execution.count({
-          where: {
-            workflow: { userId: ctx.auth.user.id },
-          },
-        }),
+        db
+          .select({ count: count() })
+          .from(execution)
+          .innerJoin(workflow, eq(execution.workflowId, workflow.id))
+          .where(eq(workflow.userId, ctx.auth.user.id)),
       ])
-      const totalPages = Math.ceil(totalCount / pageSize)
+      const totalPages = Math.ceil(totalCount.count / pageSize)
       const hasNextPage = page < totalPages
       const hasPrevPage = page > 1
 

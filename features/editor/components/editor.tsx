@@ -2,7 +2,6 @@
 import { ErrorView, LoadingView } from '@/components/entity-components'
 import { nodeComponents } from '@/config/node-components'
 import { useSuspenseWorkflow } from '@/features/workflows/hooks/use-workflows'
-import { NodeType } from '@/lib/generated/prisma/enums'
 import type {
   Connection,
   Edge,
@@ -27,6 +26,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { editorAtom } from '../store/atoms'
 import { AddNodeButton } from './add-node-button'
 import { ExecuteWorkflowButton } from './execute-workflow-button'
+import { NodeType } from '@/types'
 
 export const EditorLoading = () => {
   return <LoadingView message="Loading Editor..." />
