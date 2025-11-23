@@ -39,6 +39,7 @@ export const workflowsRouter = createTRPCRouter({
           userId: ctx.auth.user.id,
         })
         .returning();
+      console.log(workflowData);
       await tx.insert(node).values({
         type: NodeType.INITIAL,
         position: { x: 0, y: 0 },
@@ -99,6 +100,7 @@ export const workflowsRouter = createTRPCRouter({
             data: node.data || {},
           }))
         );
+        await tx.delete(connection).where(eq(connection.workflowId, id));
         await tx.insert(connection).values(
           edges.map((edge) => ({
             workflowId: id,
@@ -188,7 +190,7 @@ export const workflowsRouter = createTRPCRouter({
           offset: (page - 1) * pageSize,
           where: and(
             eq(workflow.userId, ctx.auth.user.id),
-            ilike(workflow.name, search)
+            ilike(workflow.name, `%${search}%`)
           ),
           orderBy: desc(workflow.updatedAt),
         }),

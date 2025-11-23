@@ -1,3 +1,4 @@
+import {createId} from "@paralleldrive/cuid2";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -7,7 +8,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
-  uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 export const NodeType = pgEnum("node_type", [
@@ -94,7 +95,7 @@ export const verification = pgTable("verification", {
 });
 
 export const workflow = pgTable("workflow", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: varchar("id").primaryKey().$defaultFn(() => createId()),
   name: text().notNull(),
   userId: text("user_id")
     .notNull()
@@ -107,15 +108,15 @@ export const workflow = pgTable("workflow", {
 });
 
 export const node = pgTable("node", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: varchar("id").primaryKey().$defaultFn(() => createId()),
   name: text("name").notNull(),
-  workflowId: uuid("workflow_id")
+  workflowId: varchar("workflow_id")
     .notNull()
     .references(() => workflow.id, { onDelete: "cascade" }),
   type: NodeType("type").notNull(),
   position: jsonb("position").notNull(),
   data: jsonb("data").notNull().default("{}"),
-  credentialId: uuid("credential_id").references(() => credential.id, {
+  credentialId: varchar("credential_id").references(() => credential.id, {
     onDelete: "cascade",
   }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -128,14 +129,14 @@ export const node = pgTable("node", {
 export const connection = pgTable(
   "connection",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    workflowId: uuid("workflow_id")
+    id: varchar("id").primaryKey().$defaultFn(() => createId()),
+    workflowId: varchar("workflow_id")
       .notNull()
       .references(() => workflow.id, { onDelete: "cascade" }),
-    fromNodeId: uuid("from_node_id")
+    fromNodeId: varchar("from_node_id")
       .notNull()
       .references(() => node.id, { onDelete: "cascade" }),
-    toNodeId: uuid("to_node_id")
+    toNodeId: varchar("to_node_id")
       .notNull()
       .references(() => node.id, { onDelete: "cascade" }),
     fromOutput: text("from_output").notNull().default("main"),
@@ -157,8 +158,8 @@ export const connection = pgTable(
 );
 
 export const execution = pgTable("execution", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  workflowId: uuid("workflow_id")
+  id: varchar("id").primaryKey().$defaultFn(() => createId()),
+  workflowId: varchar("workflow_id")
     .notNull()
     .references(() => workflow.id, { onDelete: "cascade" }),
   inngestEventId: text("inngest_event_id").notNull().unique(),
@@ -171,7 +172,7 @@ export const execution = pgTable("execution", {
 });
 
 export const credential = pgTable("credential", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: varchar("id").primaryKey().$defaultFn(() => createId()),
   type: CredentialType("type").notNull(),
   name: text("name").notNull(),
   value: text("value").notNull(),
