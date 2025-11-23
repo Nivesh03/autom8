@@ -8,7 +8,7 @@ import {
   protectedProcedure,
 } from "@/trpc/init";
 import { CredentialType } from "@/types";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ilike } from "drizzle-orm";
 import z from "zod";
 
 export const credentialsRouter = createTRPCRouter({
@@ -105,13 +105,23 @@ export const credentialsRouter = createTRPCRouter({
         db
           .select()
           .from(credential)
-          .where(eq(credential.userId, ctx.auth.user.id))
+          .where(
+            and(
+              eq(credential.userId, ctx.auth.user.id),
+              ilike(credential.name, `%${search}%`)
+            )
+          )
           .limit(pageSize)
           .offset((page - 1) * pageSize),
         db
           .select({ count: count() })
           .from(credential)
-          .where(eq(credential.userId, ctx.auth.user.id)),
+          .where(
+            and(
+              eq(credential.userId, ctx.auth.user.id),
+              ilike(credential.name, `%${search}%`)
+            )
+          ),
       ]);
       const totalPages = Math.ceil(totalCount.count / pageSize);
       const hasNextPage = page < totalPages;

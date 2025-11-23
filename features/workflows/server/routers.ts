@@ -197,7 +197,7 @@ export const workflowsRouter = createTRPCRouter({
         db
           .select({ count: count() })
           .from(workflow)
-          .where(ilike(workflow.name, search)),
+          .where(ilike(workflow.name, `%${search}%`)),
       ]);
       const totalPages = Math.ceil(totalCount.count / pageSize);
       const hasNextPage = page < totalPages;
