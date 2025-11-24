@@ -64,7 +64,7 @@ export const AppSidebar = () => {
           >
             <Link href="/workflows" prefetch>
               <Image src="/logo.svg" alt="logo" width={30} height={30} />
-              <span className="font-semibold text-sm">LOGO</span>
+              <span className="font-semibold text-sm">Autom8</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>

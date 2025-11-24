@@ -14,7 +14,7 @@ export default function AuthLayout({
           className="flex items-center gap-2 self-center font-medium"
         >
           <Image src="/logo.svg" alt="logo" height={30} width={30} />
-          The Logo
+          Autom8
         </Link>
         {children}
       </div>

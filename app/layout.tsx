@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Create Workflows',
+  title: 'Autom8',
   description: 'Create and manage automated workflows',
   icons: '/logo.svg',
 }
